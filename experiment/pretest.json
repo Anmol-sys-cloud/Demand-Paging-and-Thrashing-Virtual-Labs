@@ -1,0 +1,89 @@
+{
+  "questions": [
+    {
+      "difficulty": "Beginner",
+      "question": "In demand paging, what distinguishes a non-resident page fault from an illegal memory access?",
+      "answers": {
+        "a": "A non-resident page is within the process's valid logical address space but currently on disk, whereas an illegal access is outside the process's address space.",
+        "b": "A non-resident page always terminates the process immediately.",
+        "c": "An illegal access is resolved by loading the page from swap space.",
+        "d": "There is no difference; both are handled identically by the page replacement algorithm."
+      },
+      "correctAnswer": "a",
+      "explanations": {
+        "a": "Correct! Non-resident pages are valid pages not currently in RAM (handled by loading from disk), while illegal accesses are out-of-bounds and cause a protection/segmentation trap.",
+        "b": "Incorrect. Non-resident page faults are normal and handled by the OS page-fault handler.",
+        "c": "Incorrect. Illegal accesses are aborted, not loaded from swap.",
+        "d": "Incorrect. The OS distinguishes them using the page table's valid/invalid bit and process bounds."
+      }
+    },
+    {
+      "difficulty": "Beginner",
+      "question": "Which page replacement algorithm evicts the page that will not be used for the longest time in the future?",
+      "answers": {
+        "a": "FCFS (FIFO)",
+        "b": "LRU (Least Recently Used)",
+        "c": "OPT (Optimal)",
+        "d": "Clock (Second-Chance)"
+      },
+      "correctAnswer": "c",
+      "explanations": {
+        "a": "Incorrect. FCFS evicts the oldest loaded page.",
+        "b": "Incorrect. LRU evicts the least recently used page in the past.",
+        "c": "Correct! OPT (Belady's MIN) looks ahead and evicts the page with the farthest next reference.",
+        "d": "Incorrect. Clock approximates LRU using a reference/use bit."
+      }
+    },
+    {
+      "difficulty": "Beginner",
+      "question": "What does the valid/invalid bit in a page table entry indicate?",
+      "answers": {
+        "a": "Whether the page is currently resident in physical memory",
+        "b": "Whether the CPU is in kernel mode",
+        "c": "The size of the physical hard disk",
+        "d": "The number of active processes in the system"
+      },
+      "correctAnswer": "a",
+      "explanations": {
+        "a": "Correct! A valid bit (v) means the page is in physical memory; an invalid bit (i) means it is either non-resident on disk or an illegal address.",
+        "b": "Incorrect. CPU mode is tracked by a status register, not the page table.",
+        "c": "Incorrect. Disk size is unrelated to the valid/invalid bit.",
+        "d": "Incorrect. Process count is managed by the OS scheduler."
+      }
+    },
+    {
+      "difficulty": "Intermediate",
+      "question": "What happens when the sum of active processes' working set sizes exceeds the total available physical memory frames?",
+      "answers": {
+        "a": "Useful CPU utilization reaches 100%",
+        "b": "Thrashing occurs, causing high paging overhead and low useful CPU utilization",
+        "c": "Page faults drop to zero",
+        "d": "Equal allocation automatically converts into OPT replacement"
+      },
+      "correctAnswer": "b",
+      "explanations": {
+        "a": "Incorrect. CPU utilization collapses during thrashing.",
+        "b": "Correct! When ΣWSS > M, processes continually fault and spend most of their time paging.",
+        "c": "Incorrect. Page faults spike dramatically.",
+        "d": "Incorrect. Allocation policy does not change the replacement algorithm."
+      }
+    },
+    {
+      "difficulty": "Intermediate",
+      "question": "How does the Clock (Second-Chance) algorithm decide whether to evict a frame?",
+      "answers": {
+        "a": "It always evicts frame 0",
+        "b": "It checks the use/reference bit: if 1, it clears it to 0 and advances; if 0, it evicts the frame",
+        "c": "It evicts the frame with the highest page number",
+        "d": "It requires knowing future memory references"
+      },
+      "correctAnswer": "b",
+      "explanations": {
+        "a": "Incorrect. It uses a circular hand pointer.",
+        "b": "Correct! A page with use=1 gets a second chance (use cleared to 0), while use=0 is evicted.",
+        "c": "Incorrect. Page numbers are not used for eviction.",
+        "d": "Incorrect. Only OPT requires future knowledge."
+      }
+    }
+  ]
+}

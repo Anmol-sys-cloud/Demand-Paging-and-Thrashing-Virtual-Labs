@@ -1,0 +1,89 @@
+{
+  "questions": [
+    {
+      "difficulty": "Beginner",
+      "question": "How does Proportional Frame Allocation differ from Equal Frame Allocation?",
+      "answers": {
+        "a": "Proportional allocation gives every process the exact same number of frames",
+        "b": "Proportional allocation assigns frames based on each process's virtual address space size",
+        "c": "Equal allocation only works with Global replacement",
+        "d": "Proportional allocation ignores page faults"
+      },
+      "correctAnswer": "b",
+      "explanations": {
+        "a": "Incorrect. That describes Equal allocation.",
+        "b": "Correct! Larger processes receive proportionally more frames than smaller processes.",
+        "c": "Incorrect. Equal allocation can be used with Local or Global replacement.",
+        "d": "Incorrect. Frame allocation determines initial frame distribution."
+      }
+    },
+    {
+      "difficulty": "Beginner",
+      "question": "What is the Working Set W(t, Δ) of a process?",
+      "answers": {
+        "a": "The set of distinct pages referenced in the most recent Δ memory references",
+        "b": "The total number of illegal accesses made by the process",
+        "c": "The number of free frames in physical memory",
+        "d": "The list of all suspended processes"
+      },
+      "correctAnswer": "a",
+      "explanations": {
+        "a": "Correct! The working set approximates the active pages a process needs to run without thrashing.",
+        "b": "Incorrect. Illegal accesses are out-of-bounds traps.",
+        "c": "Incorrect. Free frames are tracked by the free-frame list.",
+        "d": "Incorrect. Suspended processes are managed by the medium-term scheduler."
+      }
+    },
+    {
+      "difficulty": "Beginner",
+      "question": "Which page replacement algorithm can suffer from Belady's anomaly (more frames causing more page faults)?",
+      "answers": {
+        "a": "FCFS (FIFO)",
+        "b": "LRU (Least Recently Used)",
+        "c": "OPT (Optimal)",
+        "d": "Both LRU and OPT"
+      },
+      "correctAnswer": "a",
+      "explanations": {
+        "a": "Correct! FCFS is not a stack algorithm and can experience Belady's anomaly.",
+        "b": "Incorrect. LRU is a stack algorithm and never suffers from Belady's anomaly.",
+        "c": "Incorrect. OPT is a stack algorithm and never suffers from Belady's anomaly.",
+        "d": "Incorrect. Neither LRU nor OPT suffers from Belady's anomaly."
+      }
+    },
+    {
+      "difficulty": "Intermediate",
+      "question": "Why does reducing the degree of multiprogramming (suspending a process) alleviate thrashing?",
+      "answers": {
+        "a": "It increases the total number of physical frames in hardware",
+        "b": "It frees the suspended process's frames so remaining active processes can fit their working sets in memory",
+        "c": "It converts all illegal accesses into page hits",
+        "d": "It disables the page table"
+      },
+      "correctAnswer": "b",
+      "explanations": {
+        "a": "Incorrect. Physical RAM size is fixed.",
+        "b": "Correct! Freeing frames reduces ΣWSS below M, allowing remaining processes to run without excessive paging.",
+        "c": "Incorrect. Illegal accesses remain invalid.",
+        "d": "Incorrect. The page table remains active for running processes."
+      }
+    },
+    {
+      "difficulty": "Intermediate",
+      "question": "Under Local replacement, which frames can be evicted when Process A incurs a page fault?",
+      "answers": {
+        "a": "Any frame in physical memory, including frames belonging to Process B",
+        "b": "Only frames currently allocated to Process A",
+        "c": "Only frames that have never been referenced",
+        "d": "Only frames belonging to suspended processes"
+      },
+      "correctAnswer": "b",
+      "explanations": {
+        "a": "Incorrect. That describes Global replacement.",
+        "b": "Correct! Local replacement restricts victim selection to the faulting process's own frame pool.",
+        "c": "Incorrect. Any resident frame of Process A is a candidate.",
+        "d": "Incorrect. Suspended processes have their frames freed."
+      }
+    }
+  ]
+}
