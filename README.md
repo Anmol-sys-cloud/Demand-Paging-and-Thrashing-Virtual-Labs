@@ -27,7 +27,7 @@ Because the Virtual Labs shell loads `.md` and `.json` files via `fetch()`, run 
 
 ### 1. Run Locally on PC
 ```powershell
-cd "e:\VIrtual Labs AA OS\Booth Algorithm"
+cd "Your-folder-Path"
 python -m http.server 8000
 ```
 Open `http://localhost:8000` in your browser.
