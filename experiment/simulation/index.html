@@ -7,257 +7,261 @@
   <link rel="stylesheet" href="css/main.css" />
 </head>
 <body>
-  <!-- Top Header & Controls -->
-  <header class="sim-header">
-    <div class="sim-title-row">
-      <div>
-        <h2>Demand Paging &amp; Thrashing Simulator</h2>
-        <p class="sim-subtitle">Scroll down to configure <strong>Inputs</strong>, observe the <strong>Process</strong> (page fault handling, frame map, working sets), and analyze <strong>Outputs</strong> (statistics &amp; plots).</p>
-      </div>
-      <div class="sim-toolbar">
-        <button id="init-btn" class="btn btn-secondary">Load / Initialize</button>
-        <button id="step-btn" class="btn">Next Step</button>
-        <button id="run-btn" class="btn btn-success">Run All</button>
-        <button id="pause-btn" class="btn btn-warning" disabled>Pause</button>
-        <button id="reset-btn" class="btn btn-danger">Reset</button>
-      </div>
-    </div>
-
-    <div class="presets-bar">
-      <span class="presets-label"><strong>Quick Scenarios:</strong></span>
-      <button class="preset-btn" data-preset="normal">Normal Multiprogramming</button>
-      <button class="preset-btn" data-preset="thrashing">Thrashing Demo (WSS &gt; Frames)</button>
-      <button class="preset-btn" data-preset="illegal">Illegal Access &amp; Fault Handling</button>
-      <button class="preset-btn" data-preset="global">Global vs Local Contention</button>
-      <span class="step-badge">Step: <strong id="step-counter">0 / 0</strong></span>
-    </div>
-  </header>
-
+  <div id="standalone-topbar" class="standalone-topbar" hidden>
+    <div class="standalone-title">Demand Paging &amp; Thrashing Simulator</div>
+    <a href="../../index.html" id="back-to-lab-btn" class="back-lab-btn">&larr; Back to Lab</a>
+  </div>
   <div id="alert-box" class="alert-box" hidden></div>
 
-  <!-- ========================================================= -->
-  <!-- SECTION 1: INPUTS & CONFIGURATION                         -->
-  <!-- ========================================================= -->
-  <section class="section-block" id="section-inputs">
-    <div class="section-banner">
-      <span class="section-num">1</span>
-      <h3>Inputs &amp; System Configuration</h3>
-    </div>
+  <main class="sim-grid">
+    <!-- ===================================================== -->
+    <!-- CARD 1: INPUT                                         -->
+    <!-- ===================================================== -->
+    <section class="sim-card card-input" aria-label="Input Configuration">
+      <h2 class="card-title">Input</h2>
 
-    <div class="config-grid">
-      <div class="field-group">
-        <label for="frame-count">Total Physical Frames (M)</label>
-        <input type="number" id="frame-count" min="2" max="24" value="8" />
+      <div class="field">
+        <label>Quick Scenarios:</label>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="normal">Normal</button>
+          <button type="button" class="preset-btn" data-preset="thrashing">Thrashing Demo</button>
+          <button type="button" class="preset-btn" data-preset="illegal">Illegal Access</button>
+          <button type="button" class="preset-btn" data-preset="global">Global vs Local</button>
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="algo-select">Replacement Algorithm</label>
-        <select id="algo-select">
-          <option value="FCFS">FCFS (FIFO)</option>
-          <option value="LRU" selected>LRU (Least Recently Used)</option>
-          <option value="OPT">OPT (Optimal)</option>
-          <option value="CLOCK">Clock (Second-Chance)</option>
-        </select>
+      <div class="field-row-2">
+        <div class="field">
+          <label for="frame-count">Physical Frames (M)</label>
+          <input type="number" id="frame-count" min="2" max="24" value="8" />
+        </div>
+        <div class="field">
+          <label for="ws-window">WS Window (&Delta;)</label>
+          <input type="number" id="ws-window" min="2" max="20" value="6" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="scope-select">Replacement Scope</label>
-        <select id="scope-select">
-          <option value="LOCAL">Local (Per-Process Frames)</option>
-          <option value="GLOBAL" selected>Global (Shared Frame Pool)</option>
-        </select>
+      <div class="field-row-2">
+        <div class="field">
+          <label for="algo-select">Replacement Algorithm</label>
+          <select id="algo-select">
+            <option value="FCFS">FCFS (FIFO)</option>
+            <option value="LRU" selected>LRU</option>
+            <option value="OPT">OPT (Optimal)</option>
+            <option value="CLOCK">Clock</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scope-select">Replacement Scope</label>
+          <select id="scope-select">
+            <option value="LOCAL">Local</option>
+            <option value="GLOBAL" selected>Global</option>
+          </select>
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="alloc-select">Frame Allocation</label>
-        <select id="alloc-select">
-          <option value="EQUAL" selected>Equal Allocation</option>
-          <option value="PROPORTIONAL">Proportional Allocation</option>
-        </select>
+      <div class="field-row-2">
+        <div class="field">
+          <label for="alloc-select">Frame Allocation</label>
+          <select id="alloc-select">
+            <option value="EQUAL" selected>Equal</option>
+            <option value="PROPORTIONAL">Proportional</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pff-threshold">PFF Threshold (%)</label>
+          <input type="number" id="pff-threshold" min="20" max="100" value="60" />
+        </div>
       </div>
 
-      <div class="field-group">
-        <label for="ws-window">Working Set Window (&Delta;)</label>
-        <input type="number" id="ws-window" min="2" max="20" value="6" />
-      </div>
-
-      <div class="field-group">
-        <label for="pff-threshold">Thrashing PFF Threshold (%)</label>
-        <input type="number" id="pff-threshold" min="20" max="100" value="60" />
-      </div>
-
-      <div class="field-group field-checkbox">
-        <label>
+      <div class="field-row-2 align-end">
+        <div class="field">
+          <label for="fault-cost">Fault Cost (cycles)</label>
+          <input type="number" id="fault-cost" min="1" max="50" value="10" />
+        </div>
+        <label class="checkbox-label" title="Automatically suspend highest-fault process when ΣWSS > M and PFF ≥ threshold">
           <input type="checkbox" id="auto-reduce" checked />
-          Auto-Reduce Multiprogramming on Thrashing
+          <span>Auto-Reduce MP on Thrash</span>
         </label>
-        <small>Suspends a process when PFF &gt; threshold &amp; &Sigma;WSS &gt; M</small>
       </div>
 
-      <div class="field-group">
-        <label for="fault-cost">Page Fault Service Time (cycles)</label>
-        <input type="number" id="fault-cost" min="1" max="50" value="10" />
+      <!-- Processes (P1-P4) -->
+      <div class="proc-editor">
+        <div class="proc-editor-head">
+          <span>Active Processes</span>
+          <div class="proc-tabs" id="proc-tabs" role="tablist">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+        <div id="proc-editor-body" class="proc-editor-body">
+          <!-- Rendered by JS -->
+        </div>
       </div>
-    </div>
 
-    <!-- Process Configurations -->
-    <div class="processes-config">
-      <div class="sub-header">
-        <h4>Active Processes &amp; Memory Reference Patterns</h4>
-        <small>Pages &ge; Virtual Pages count simulate <strong>Illegal Memory Accesses</strong>.</small>
+      <div class="field speed-field">
+        <label for="speed-slider">Simulation Speed</label>
+        <div class="speed-row">
+          <span>Slow</span>
+          <input type="range" id="speed-slider" min="80" max="1200" step="40" value="880" />
+          <span>Fast</span>
+        </div>
       </div>
-      <div id="process-inputs-container" class="process-cards-grid">
-        <!-- Rendered by JS -->
-      </div>
-    </div>
-  </section>
 
-  <!-- ========================================================= -->
-  <!-- SECTION 2: PROCESS (EXECUTION, FAULT HANDLING, FRAME MAP) -->
-  <!-- ========================================================= -->
-  <section class="section-block" id="section-process">
-    <div class="section-banner">
-      <span class="section-num">2</span>
-      <h3>Process — Page Fault Handling, Physical Frame Map &amp; Working Sets</h3>
-    </div>
-
-    <!-- Page Fault Handling Pipeline -->
-    <div class="panel">
-      <div class="panel-header-row">
-        <h4>Page Fault Handling Pipeline</h4>
-        <span id="current-ref-badge" class="op-badge">READY — Click "Next Step" or "Run All"</span>
+      <div class="btn-row">
+        <button id="start-btn" class="vbtn vbtn-primary">Load / Start</button>
+        <button id="reset-btn" class="vbtn vbtn-danger">Reset</button>
       </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CARD 2: PROCESSING PANEL                              -->
+    <!-- ===================================================== -->
+    <section class="sim-card card-process" aria-label="Processing Panel">
+      <div class="card-head-row">
+        <h2 class="card-title">Processing Panel</h2>
+        <span class="step-pill">Step: <strong id="step-counter">0 / 0</strong></span>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="playback-controls">
+        <button id="prev-btn" class="ctrl-btn" disabled>Previous Step</button>
+        <button id="next-btn" class="ctrl-btn ctrl-primary" disabled>Next Step</button>
+        <button id="pause-btn" class="ctrl-btn" disabled>Pause</button>
+        <button id="auto-btn" class="ctrl-btn ctrl-success" disabled>Auto Run</button>
+      </div>
+
+      <!-- Current Reference Banner -->
+      <div id="current-ref-badge" class="current-op-bar">
+        READY — Click "Next Step" or "Auto Run"
+      </div>
+
+      <!-- 4-Stage Page Fault Handling Pipeline -->
+      <div class="mini-section-label">Page Fault Handling Pipeline</div>
       <div class="pipeline-grid">
         <div class="pipe-step" id="pipe-1">
           <div class="pipe-title">1. Address Check</div>
-          <div class="pipe-detail" id="pipe-1-detail">Waiting for reference...</div>
+          <div class="pipe-detail" id="pipe-1-detail">Waiting...</div>
         </div>
-        <div class="pipe-arrow">&rarr;</div>
         <div class="pipe-step" id="pipe-2">
-          <div class="pipe-title">2. Page Table Lookup</div>
-          <div class="pipe-detail" id="pipe-2-detail">Valid / Non-Resident / Illegal</div>
+          <div class="pipe-title">2. Page Table</div>
+          <div class="pipe-detail" id="pipe-2-detail">Valid / Fault / Illegal</div>
         </div>
-        <div class="pipe-arrow">&rarr;</div>
         <div class="pipe-step" id="pipe-3">
-          <div class="pipe-title">3. Frame Allocation / Eviction</div>
-          <div class="pipe-detail" id="pipe-3-detail">Free frame or victim selection</div>
+          <div class="pipe-title">3. Frame / Evict</div>
+          <div class="pipe-detail" id="pipe-3-detail">Free or victim frame</div>
         </div>
-        <div class="pipe-arrow">&rarr;</div>
         <div class="pipe-step" id="pipe-4">
-          <div class="pipe-title">4. Working Set &amp; PFF Update</div>
-          <div class="pipe-detail" id="pipe-4-detail">Track WSS &amp; Thrashing</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Physical Frame Map + Working Set Monitor -->
-    <div class="two-col-grid">
-      <div class="panel">
-        <div class="panel-header-row">
-          <h4>Physical Memory Frame Map</h4>
-          <span id="frame-usage-badge" class="info-badge">0 / 8 Frames Used</span>
-        </div>
-        <div id="frame-map" class="frame-map-grid">
-          <!-- Rendered by JS -->
+          <div class="pipe-title">4. WSS &amp; PFF</div>
+          <div class="pipe-detail" id="pipe-4-detail">Thrashing check</div>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-header-row">
-          <h4>Working Set (WSS) &amp; Thrashing Monitor</h4>
-          <button id="manual-suspend-btn" class="btn btn-sm btn-warning" title="Manually suspend the highest-faulting process to alleviate thrashing">Reduce Multiprogramming</button>
-        </div>
-        <div class="thrashing-summary" id="thrashing-summary">
-          <span><strong>&Sigma;WSS:</strong> <span id="total-wss">0</span></span>
-          <span><strong>Physical Frames (M):</strong> <span id="summary-frames">8</span></span>
-          <span><strong>System State:</strong> <span id="thrashing-state" class="status-pill ok">NORMAL</span></span>
-        </div>
-        <div id="ws-monitor" class="ws-list">
-          <!-- Rendered by JS -->
-        </div>
+      <!-- Physical Memory Frame Map -->
+      <div class="mini-section-label">
+        <span>Physical Memory Frame Map</span>
+        <span id="frame-usage-badge" class="info-pill">0 / 8 Used</span>
       </div>
-    </div>
-  </section>
-
-  <!-- ========================================================= -->
-  <!-- SECTION 3: OUTPUTS (STATISTICS, PLOTS, TRACE LOG)         -->
-  <!-- ========================================================= -->
-  <section class="section-block" id="section-outputs">
-    <div class="section-banner">
-      <span class="section-num">3</span>
-      <h3>Outputs — Per-Process Statistics, Plots &amp; Execution Trace</h3>
-    </div>
-
-    <!-- Per-Process Fault Statistics -->
-    <div class="panel">
-      <h4>Per-Process Fault Statistics</h4>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Process</th>
-              <th>Address Space</th>
-              <th>Allocated Frames</th>
-              <th>Total Accesses</th>
-              <th>Hits</th>
-              <th>Page Faults</th>
-              <th>Illegal Accesses</th>
-              <th>Fault Rate</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="stats-tbody">
-            <!-- Rendered by JS -->
-          </tbody>
-        </table>
+      <div id="frame-map" class="frame-map-grid">
+        <!-- Rendered by JS -->
       </div>
-    </div>
 
-    <!-- Plots -->
-    <div class="two-col-grid">
-      <div class="panel">
-        <h4>Paging Overhead (%) &amp; Useful CPU Utilization (%)</h4>
-        <canvas id="util-chart" width="520" height="240"></canvas>
-        <div class="chart-legend">
-          <span class="legend-item"><span class="dot dot-green"></span> Useful CPU Utilization (%)</span>
-          <span class="legend-item"><span class="dot dot-red"></span> Paging Overhead (%)</span>
+      <!-- Working Set (WSS) & Thrashing Monitor -->
+      <div class="mini-section-label">
+        <span>Working Set (WSS) &amp; Thrashing Monitor</span>
+        <button id="manual-suspend-btn" class="mini-action-btn" title="Manually suspend the highest-faulting active process">Reduce MP</button>
+      </div>
+      <div class="thrashing-summary">
+        <span><strong>&Sigma;WSS:</strong> <span id="total-wss">0</span></span>
+        <span><strong>Frames (M):</strong> <span id="summary-frames">8</span></span>
+        <span id="thrashing-state" class="status-pill ok">NORMAL</span>
+      </div>
+      <div id="ws-monitor" class="ws-grid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- CARD 3: OUTPUT                                        -->
+    <!-- ===================================================== -->
+    <section class="sim-card card-output" aria-label="Output">
+      <div class="output-header">
+        <h2 class="card-title">Output</h2>
+        <div class="out-tabs" role="tablist">
+          <button type="button" class="out-tab active" data-tab="overview">Overview</button>
+          <button type="button" class="out-tab" data-tab="trace">Trace Log</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h4>Per-Process Page Faults vs. Hits</h4>
-        <canvas id="faults-chart" width="520" height="240"></canvas>
-        <div class="chart-legend">
-          <span class="legend-item"><span class="dot dot-blue"></span> Page Hits</span>
-          <span class="legend-item"><span class="dot dot-orange"></span> Page Faults</span>
-          <span class="legend-item"><span class="dot dot-purple"></span> Illegal Accesses</span>
+      <!-- Result Summary Bar -->
+      <div class="result-summary-box" id="result-summary-box">
+        Hits: <strong>0</strong> &nbsp;|&nbsp; Faults: <strong>0</strong> &nbsp;|&nbsp; Illegal: <strong>0</strong> &nbsp;|&nbsp; CPU: <strong>100%</strong>
+      </div>
+
+      <!-- TAB 1: STATS + BOTH CHARTS -->
+      <div id="tab-overview" class="out-tab-pane active">
+        <div class="sub-label">Per-Process Fault Statistics</div>
+        <div class="stats-table-wrap">
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Proc</th>
+                <th>Alloc</th>
+                <th>Hits</th>
+                <th>Faults</th>
+                <th>Illegal</th>
+                <th>Rate</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="stats-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-card">
+          <div class="sub-label">CPU Utilization (%) &amp; Paging Overhead (%)</div>
+          <canvas id="util-chart" width="400" height="145"></canvas>
+          <div class="chart-legend">
+            <span><i class="dot dot-green"></i> CPU Util %</span>
+            <span><i class="dot dot-red"></i> Paging Overhead %</span>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="sub-label">Per-Process Hits / Faults / Illegal</div>
+          <canvas id="faults-chart" width="400" height="145"></canvas>
+          <div class="chart-legend">
+            <span><i class="dot dot-blue"></i> Hits</span>
+            <span><i class="dot dot-orange"></i> Faults</span>
+            <span><i class="dot dot-purple"></i> Illegal</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Execution Trace Log -->
-    <div class="panel">
-      <h4>Step-by-Step Execution Trace Log</h4>
-      <div class="table-wrap trace-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Step</th>
-              <th>Process</th>
-              <th>Ref Page</th>
-              <th>Outcome</th>
-              <th>Frame</th>
-              <th>Evicted</th>
-              <th>System Note</th>
-            </tr>
-          </thead>
-          <tbody id="trace-tbody">
-            <!-- Rendered by JS -->
-          </tbody>
-        </table>
+      <!-- TAB 2: STEP-BY-STEP TRACE TABLE -->
+      <div id="tab-trace" class="out-tab-pane">
+        <div class="sub-label">Step-by-Step Execution Trace</div>
+        <div class="trace-table-wrap">
+          <table class="mini-table trace-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Proc</th>
+                <th>Page</th>
+                <th>Outcome</th>
+                <th>Frame</th>
+                <th>Evicted</th>
+              </tr>
+            </thead>
+            <tbody id="trace-tbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
   <script src="js/main.js"></script>
 </body>

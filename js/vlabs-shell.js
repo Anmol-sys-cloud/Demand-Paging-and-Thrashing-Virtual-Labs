@@ -170,12 +170,12 @@
   function renderQuiz(data) {
     const questions = data.questions || [];
     let html = `
-      <div style="margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <span style="font-weight:600;">Choose difficulty:</span>
-        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+      <div class="quiz-filter-bar">
+        <span class="quiz-filter-title">Choose difficulty:</span>
+        <label class="quiz-filter-label">
           <input type="checkbox" class="vl-diff-cb" value="Beginner" checked /> Beginner
         </label>
-        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+        <label class="quiz-filter-label">
           <input type="checkbox" class="vl-diff-cb" value="Intermediate" checked /> Intermediate
         </label>
       </div>
@@ -183,14 +183,19 @@
 
     questions.forEach((q, idx) => {
       const diff = q.difficulty || "Beginner";
-      html += `<div class="quiz-card" data-qindex="${idx}" data-difficulty="${escapeHtml(diff)}">`;
-      html += `<div class="quiz-question">${idx + 1}. ${escapeHtml(q.question)}</div>`;
+      const diffCls = diff.toLowerCase() === "intermediate" ? "diff-intermediate" : "diff-beginner";
+      html += `<div class="quiz-card" id="quiz-card-${idx}" data-qindex="${idx}" data-difficulty="${escapeHtml(diff)}">`;
+      html += `
+        <div class="quiz-card-head">
+          <div class="quiz-question">${idx + 1}. ${escapeHtml(q.question)}</div>
+          <span class="quiz-diff-badge ${diffCls}">${escapeHtml(diff)}</span>
+        </div>`;
       html += `<div class="quiz-options">`;
       Object.keys(q.answers).forEach((key) => {
         html += `
-          <label class="quiz-option">
+          <label class="quiz-option" data-opt="${escapeHtml(key)}">
             <input type="radio" name="q_${idx}" value="${escapeHtml(key)}" />
-            <span><strong>${escapeHtml(key)}.</strong> ${escapeHtml(String(q.answers[key]))}</span>
+            <span class="quiz-opt-text"><strong>${escapeHtml(key.toUpperCase())}.</strong> ${escapeHtml(String(q.answers[key]))}</span>
           </label>`;
       });
       html += `</div>`;
@@ -198,8 +203,11 @@
       html += `</div>`;
     });
 
-    html += `<button type="submit" class="vl-btn-blue">Submit Quiz</button> `;
-    html += `<button type="button" id="vl-quiz-reset" class="vl-btn-blue" style="background:#555;">Reset Quiz</button>`;
+    html += `
+      <div class="quiz-actions">
+        <button type="submit" class="vl-btn-blue">Submit Quiz</button>
+        <button type="button" id="vl-quiz-reset" class="vl-btn-reset">Reset Quiz</button>
+      </div>`;
     html += `</form>`;
     html += `<div id="vl-quiz-score" class="quiz-score-banner" hidden></div>`;
 
@@ -207,6 +215,9 @@
 
     const form = document.getElementById("vl-quiz-form");
     const diffCbs = document.querySelectorAll(".vl-diff-cb");
+    const resetBtn = document.getElementById("vl-quiz-reset");
+    const scoreBanner = document.getElementById("vl-quiz-score");
+
     const applyDiffFilter = () => {
       const allowed = new Set(
         Array.from(diffCbs).filter((cb) => cb.checked).map((cb) => cb.value)
@@ -216,55 +227,131 @@
       });
     };
     diffCbs.forEach((cb) => cb.addEventListener("change", applyDiffFilter));
-    const resetBtn = document.getElementById("vl-quiz-reset");
-    const scoreBanner = document.getElementById("vl-quiz-score");
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       let score = 0;
+      let attempted = 0;
+
       questions.forEach((q, idx) => {
+        const card = document.getElementById(`quiz-card-${idx}`);
+        if (card.style.display === "none") return;
+
+        const correctKey = String(q.correctAnswer).toLowerCase();
         const selected = form.querySelector(`input[name="q_${idx}"]:checked`);
         const fbEl = document.getElementById(`quiz-fb-${idx}`);
-        fbEl.hidden = false;
+
+        card.classList.remove("card-correct", "card-incorrect");
+        card.querySelectorAll(".quiz-option").forEach((opt) => {
+          opt.classList.remove("opt-correct", "opt-wrong");
+        });
+
+        // Skip unanswered questions — don't reveal answer or explanation
         if (!selected) {
-          fbEl.className = "quiz-feedback incorrect";
-          fbEl.textContent = `Not answered. Correct answer: ${q.correctAnswer.toUpperCase()}. ${q.explanations[q.correctAnswer] || ""}`;
+          fbEl.hidden = true;
+          fbEl.innerHTML = "";
           return;
         }
-        const ans = selected.value;
-        if (ans === q.correctAnswer) {
+
+        attempted++;
+        const correctOpt = card.querySelector(`.quiz-option[data-opt="${correctKey}"]`);
+        if (correctOpt) correctOpt.classList.add("opt-correct");
+
+        const rightExp = (q.explanations && q.explanations[correctKey]) || "";
+        fbEl.hidden = false;
+
+        const ans = selected.value.toLowerCase();
+        if (ans === correctKey) {
           score++;
+          card.classList.add("card-correct");
           fbEl.className = "quiz-feedback correct";
-          fbEl.textContent = q.explanations[ans] || "Correct!";
+          fbEl.innerHTML = `
+            <div class="fb-title">&#10003; Correct!</div>
+            <div class="fb-exp">${escapeHtml(rightExp || "Well done!")}</div>
+          `;
         } else {
+          card.classList.add("card-incorrect");
+          const wrongOpt = card.querySelector(`.quiz-option[data-opt="${ans}"]`);
+          if (wrongOpt) wrongOpt.classList.add("opt-wrong");
+          const wrongExp = (q.explanations && q.explanations[ans]) || "Your selected option is incorrect.";
           fbEl.className = "quiz-feedback incorrect";
-          fbEl.textContent = `${q.explanations[ans] || "Incorrect."} (Correct: ${q.correctAnswer.toUpperCase()})`;
+          fbEl.innerHTML = `
+            <div class="fb-title">&#10007; Incorrect (You chose ${escapeHtml(ans.toUpperCase())})</div>
+            <div class="fb-exp">${escapeHtml(wrongExp)}</div>
+            <div class="fb-correct-line"><strong>Correct Answer (${escapeHtml(correctKey.toUpperCase())}):</strong> ${escapeHtml(rightExp)}</div>
+          `;
         }
       });
+
       scoreBanner.hidden = false;
-      scoreBanner.textContent = `Your Score: ${score} / ${questions.length} (${Math.round((score / questions.length) * 100)}%)`;
+      if (attempted === 0) {
+        scoreBanner.className = "quiz-score-banner score-mid";
+        scoreBanner.innerHTML = `Please select an option for at least one question before submitting.`;
+      } else {
+        const pct = Math.round((score / attempted) * 100);
+        const remark = pct >= 80 ? "Excellent!" : pct >= 50 ? "Good job! Review the highlighted explanations." : "Needs review — read the explanations above and try again.";
+        scoreBanner.className = `quiz-score-banner ${pct >= 80 ? "score-high" : pct >= 50 ? "score-mid" : "score-low"}`;
+        scoreBanner.innerHTML = `Your Score: <strong>${score} / ${attempted} attempted (${pct}%)</strong> &mdash; ${remark}`;
+      }
+      scoreBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     resetBtn.addEventListener("click", function () {
       form.reset();
       scoreBanner.hidden = true;
       questions.forEach((_, idx) => {
+        const card = document.getElementById(`quiz-card-${idx}`);
         const fbEl = document.getElementById(`quiz-fb-${idx}`);
+        card.classList.remove("card-correct", "card-incorrect");
+        card.querySelectorAll(".quiz-option").forEach((opt) => {
+          opt.classList.remove("opt-correct", "opt-wrong");
+        });
         fbEl.hidden = true;
       });
     });
   }
 
+  let lastNonSimSection = "aim";
+
   function renderSimulation() {
     contentEl.innerHTML = `
-      <div class="sim-frame-wrap">
+      <div class="sim-frame-wrap is-fullscreen" id="sim-frame-wrap">
         <div class="sim-frame-bar">
-          <span><strong>Interactive Simulator:</strong> Single-Bus CPU Datapath &amp; Register Organization</span>
-          <a href="experiment/simulation/index.html" target="_blank" rel="noopener noreferrer" class="vl-btn-blue">Open Fullscreen</a>
+          <span><strong>Interactive Simulator:</strong> Demand Paging &amp; Thrashing</span>
+          <div class="sim-bar-actions">
+            <button type="button" id="sim-fs-toggle" class="vl-btn-blue vl-btn-exit">Exit Fullscreen</button>
+          </div>
         </div>
-        <iframe class="sim-iframe" src="experiment/simulation/index.html" title="CPU Datapath Simulator"></iframe>
+        <iframe class="sim-iframe" src="experiment/simulation/index.html" title="Demand Paging and Thrashing Simulator"></iframe>
       </div>
     `;
+
+    const wrap = document.getElementById("sim-frame-wrap");
+    const fsBtn = document.getElementById("sim-fs-toggle");
+
+    document.body.classList.add("sim-fs-lock");
+    document.documentElement.classList.add("sim-fs-active");
+
+    function exitSimulation() {
+      document.removeEventListener("keydown", escHandler);
+      document.documentElement.classList.remove("sim-fs-active");
+      document.body.classList.remove("sim-fs-lock");
+      loadSection(lastNonSimSection || "aim");
+    }
+
+    function escHandler(e) {
+      if (e.key === "Escape") {
+        exitSimulation();
+      }
+      if (!document.body.contains(wrap)) {
+        document.documentElement.classList.remove("sim-fs-active");
+        document.body.classList.remove("sim-fs-lock");
+        document.removeEventListener("keydown", escHandler);
+      }
+    }
+
+    fsBtn.addEventListener("click", exitSimulation);
+    document.addEventListener("keydown", escHandler);
   }
 
   function renderFeedback() {
@@ -322,6 +409,8 @@
       renderSimulation();
       return;
     }
+
+    lastNonSimSection = sectionKey;
 
     if (cfg.type === "feedback") {
       renderFeedback();
