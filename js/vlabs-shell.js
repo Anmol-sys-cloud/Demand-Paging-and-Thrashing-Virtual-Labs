@@ -357,7 +357,7 @@
   function renderFeedback() {
     contentEl.innerHTML = `
       <h3 class="section-underline">Feedback</h3>
-      <p>Share your feedback on the <strong>CPU Datapath and Register Organization</strong> Virtual Lab experiment.</p>
+      <p>Share your feedback on the <strong>Demand Paging & Thrashing</strong> Virtual Lab experiment.</p>
       <form id="vl-feedback-form" class="feedback-form">
         <div>
           <label for="fb-name">Name</label>
